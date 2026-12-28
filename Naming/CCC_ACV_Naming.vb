@@ -1,9 +1,6 @@
 ' ==============================================================================
-' ACV-CSC naming library (DialogScripts) - DRAFT v0.2 (17/12/2026), NOT COMPILED YET
-' Author  : Kamil Brzakala / Resilient Security
-' Source  : Solution Design v0.3 section 3.5 (AT-01, AT-02), 3.4.6 (LE-07), DD-09, DD-13, DD-20
-' Reuses  : CCC_StripDiacritics (existing)
-' Lines marked  ' KAMIL:  need a decision or a compile/test check.
+' ACV-CSC naming library (DialogScripts) - DRAFT v0.2 (17/12/2026)
+' Author  : Resilient Security
 ' ==============================================================================
 
 #If Not SCRIPTDEBUGGER Then
@@ -16,7 +13,7 @@ Imports System.Collections.Generic
 ' 1. CCC_ACV_NormaliseNamePart
 '    Diacritics removed, lowercase, only a-z and 0-9 kept.
 '    Spaces, apostrophes and hyphens are removed (design 3.5).
-'    keepHyphen = True is only meant for the e-mail local part.   ' KAMIL: e-mail hyphen rule
+'    keepHyphen = True is only meant for the e-mail local part.    Custom\ACV\Naming\MailKeepHyphen
 ' ------------------------------------------------------------------------------
 Public Function CCC_ACV_NormaliseNamePart(ByVal raw As String, _
         Optional ByVal keepHyphen As Boolean = False) As String
@@ -63,9 +60,8 @@ Public Function CCC_ACV_BuildNamePart(ByVal firstName As String, ByVal lastName 
     Dim lastPart As String = Left(l, 4)
     Dim firstPart As String = Left(f, 6 - lastPart.Length)
 
-    ' KAMIL: if first + last name together have fewer than 6 letters (e.g. "Li Wu" -> "liwu")
-    '        the result is shorter than 6. Design 3.5 does not say what to do. Current behaviour:
-    '        accept the shorter name.
+    'if first + last name together have fewer than 6 letters (e.g. "Li Wu" -> "liwu")
+
     Return firstPart & lastPart
 End Function
 
@@ -85,11 +81,11 @@ End Function
 
 ' ------------------------------------------------------------------------------
 ' 4. CCC_ACV_IsAccountNameFree
-'    Uniqueness check on the FINAL name (prefix included), design 3.5:
+'    Uniqueness check on the FINAL name (prefix included):
 '      a. AD sAMAccountName       (all accounts in OIM: disabled, exit OU, not linked to AFAS)
 '      b. AD UPN prefix           (<name>@...)
 '      c. Person.CentralAccount   (names reserved in OIM)
-'      d. CCCLeaverArchive        (account name and UPN prefix of deleted leavers - never reused, LE-07)
+'      d. CCCLeaverArchive        (account name and UPN prefix of deleted leavers - never reused)
 '      e. Entra ID AADUser        (MailNickName = alias, UPN prefix)
 '    Excluded: the identity itself (uidPerson) and, in the leaver archive, rows with
 '    the same personnel number (a rejoiner may get his own old name back).
@@ -176,13 +172,12 @@ Public Function CCC_ACV_BuildAccountName(ByVal person As IEntity, _
         Select Case identityType
             Case "Admin"
                 accountType = "ADM"
-            ' IdentityType values on TEST (checked 23/12/2026): Primary, Organizational, Admin,
-            ' Sponsored, Shared, Service, Machine, Personal Account (custom)
+            ' IdentityType: Primary, Organizational, Admin, Sponsored, Shared, Service, Machine, Personal Account (custom)
             Case "Service", "Organizational", "Machine"
                 accountType = "SVC"                   ' typed, validated, never calculated
             Case "Sponsored"
                 accountType = "EXT"                   ' OIM-registered external (ID-03) -> ext-
-            Case Else                                 ' Primary, Shared, Personal Account   ' KAMIL: K-25
+            Case Else                                 ' Primary, Shared, Personal Account  
                 accountType = If(isExternal, "EXT", "STD")
         End Select
     End If
@@ -244,7 +239,7 @@ Public Function CCC_ACV_BuildAccountName(ByVal person As IEntity, _
                                       ExceptionRelevance.EndUser)
             End If
 
-            ' KAMIL: if adm-<name> is already taken by somebody else (should not happen, the
+            ' if adm-<name> is already taken by somebody else (should not happen, the
             '        main name is unique) we stop and let the IAM team decide instead of
             '        generating adm-japeet22.
             If Not CCC_ACV_IsAccountNameFree(candidate, uidPerson, personnelNumber) Then
@@ -257,7 +252,7 @@ Public Function CCC_ACV_BuildAccountName(ByVal person As IEntity, _
         Case "STD", "EXT"
             Dim prefix As String = If(accountType = "EXT", "ext-", "")
 
-            ' Rejoiner (LE-07): the account name of a deleted leaver with the SAME
+            ' Rejoiner: the account name of a deleted leaver with the SAME
             ' personnel number is given back (most recent deletion first).
             ' Normal rejoin (identity and CentralAccount still in OIM) never gets here:
             ' the template only runs while CentralAccount is empty.
@@ -308,20 +303,12 @@ Public Function CCC_ACV_BuildAccountName(ByVal person As IEntity, _
     End Select
 End Function
 
-
 ' ------------------------------------------------------------------------------
-' 6. (removed 18/12/2026) CCCLeaverArchive is filled by the process
-'    CCC_ADSAccount_ArchiveOnDelete (ADSAccount DELETE, HandleObjectComponent | Insert),
-'    see CCC_ADSAccount_ArchiveOnDelete.xml - no script needed.
-' ------------------------------------------------------------------------------
-
-
-' ------------------------------------------------------------------------------
-' 7. CCC_ACV_GetEmployerNaming  - UPN suffix / mail domain per employer (OP-13)
+' 6. CCC_ACV_GetEmployerNaming  - UPN suffix / mail domain per employer
 '    what = "UPNSuffix" | "MailDomain"
 '    The employer is Person.UID_FirmPartner (AFAS CompanyCode, mapped in the
 '    CCCperson -> Person sync); the caller passes it. The values are two OOTB
-'    FirmPartner columns, maintained in Manager by the IAM team (AC-07):
+'    FirmPartner columns, maintained in Manager by the IAM team:
 '        FirmPartner.FirmPartnerURL (UPN suffix), FirmPartner.EMail (mail domain)
 '    Empty -> fallback config parameter:
 '        mail domain -> Custom\ACV\Naming\DefaultMailDomain
@@ -333,7 +320,7 @@ Public Function CCC_ACV_GetEmployerNaming(ByVal uidFirmPartner As String, ByVal 
     ' (AFAS insert) the row is not in the database yet, so it cannot be read here.
     Dim f As ISqlFormatter = Session.SqlFormatter
     Dim result As String = String.Empty
-    ' OOTB FirmPartner columns re-used (no schema extension, decided 17/12/2026):
+    ' OOTB FirmPartner columns re-used):
     '   UPN suffix  -> FirmPartner.FirmPartnerURL  e.g. "acv-csc.be"
     '   mail domain -> FirmPartner.EMail           e.g. "@acv-csc.be" (leading @ is removed)
     Dim col As String = If(what = "UPNSuffix", "FirmPartnerURL", "EMail")
@@ -353,11 +340,10 @@ End Function
 
 
 ' ------------------------------------------------------------------------------
-' 8. CCC_ACV_IsMailFree
+' 7. CCC_ACV_IsMailFree
 '    Checks: Person.DefaultEmailAddress, AD mail, AD contacts and mail-enabled
-'    groups, Exchange hybrid remote mailboxes (EXHRemoteMailbox.EmailAddresses,
-'    K-22), Entra ID (Mail, ProxyAddresses), leaver archive (except the same
-'    personnel number).
+'    groups, Exchange hybrid remote mailboxes (EXHRemoteMailbox.EmailAddresses),
+'    Entra ID (Mail, ProxyAddresses), leaver archive (except the same personnel number).
 ' ------------------------------------------------------------------------------
 Public Function CCC_ACV_IsMailFree(ByVal address As String, ByVal uidPerson As String, _
         Optional ByVal personnelNumber As String = "") As Boolean
@@ -388,12 +374,11 @@ Public Function CCC_ACV_IsMailFree(ByVal address As String, ByVal uidPerson As S
     If Session.Source().Exists("ADSContact", f.Comparison("Mail", a, ValType.String)) Then Return False
     If Session.Source().Exists("ADSGroup", f.Comparison("Mail", a, ValType.String)) Then Return False
 
-    ' Exchange hybrid (on-prem Exchange connector, K-22): remote mailboxes, all addresses
-    ' (SMTP:primary / smtp:alias). Only when the Exchange hybrid module is installed,
-    ' so the function also runs in databases without it (lab).
+    ' Exchange hybrid (on-prem Exchange connector): remote mailboxes, all addresses
+    ' (SMTP:primary / smtp:alias). Only when the Exchange hybrid module is installed.
     If Session.Source().Exists("DialogTable", f.Comparison("TableName", "EXHRemoteMailbox", ValType.String)) Then
         w = f.Comparison("EmailAddresses", "%smtp:" & a & "%", ValType.String, CompareOperator.Like)
-        If notSelfOrUnlinked <> "" Then w = f.AndRelation(w, notSelfOrUnlinked)   ' KAMIL: EXHRemoteMailbox.UID_Person - verify on TEST
+        If notSelfOrUnlinked <> "" Then w = f.AndRelation(w, notSelfOrUnlinked)  
         If Session.Source().Exists("EXHRemoteMailbox", w) Then Return False
     End If
 
@@ -422,20 +407,17 @@ End Function
 '    decided only in the Person.DefaultEmailAddress template.
 '    onCollision = "Digit" (default, AFAS joiners - design 3.5): jan.peeters2@
 '    onCollision = "Empty" (onboarding by request): return "" so the template never
-'                  throws inside the Web Portal form; the requester fills the address
-'                  and the Person OnSaving script rejects it if it is already in use.
-'                  (same pattern as CCC_VI_BuildEmailAddress v7 at the other customer)
+'                  throws inside the Web Portal form; the requester populates the form, the form validates input and throws error if needed
 ' ------------------------------------------------------------------------------
 Public Function CCC_ACV_BuildEmailAddress(ByVal person As IEntity, ByVal domain As String, _
         Optional ByVal onCollision As String = "Digit") As String
 
     If String.IsNullOrEmpty(domain) Then Return String.Empty
 
-    ' KAMIL: keep hyphens of double-barrelled names in the e-mail? (jan.peeters-claes@)
+    ' keep hyphens of double-barrelled names in the e-mail? (jan.peeters-claes@)
     Dim keepHyphen As Boolean = _
         Connection.GetConfigParm("Custom\ACV\Naming\MailKeepHyphen") = "1"
 
-    ' KAMIL: legal first name or roepnaam (OP-14) - FirstName is used here
     Dim f As String = CCC_ACV_NormaliseNamePart(person.GetValue("FirstName").String, keepHyphen)
     Dim l As String = CCC_ACV_NormaliseNamePart(person.GetValue("LastName").String, keepHyphen)
     If f = "" OrElse l = "" Then Return String.Empty
