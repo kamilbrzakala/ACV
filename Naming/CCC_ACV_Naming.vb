@@ -114,7 +114,7 @@ Public Function CCC_ACV_IsAccountNameFree(ByVal accountName As String, _
     If Session.Source().Exists("ADSAccount", w) Then Return False
 
     ' 4b. AD UPN prefix
-    w = f.Comparison("UserPrincipalName", name & "@%", ValType.String, CompareOperator.Like)   ' KAMIL: compile check CompareOperator.Like
+    w = f.Comparison("UserPrincipalName", name & "@%", ValType.String, CompareOperator.Like)
     If notSelfOrUnlinked <> "" Then w = f.AndRelation(w, notSelfOrUnlinked)
     If Session.Source().Exists("ADSAccount", w) Then Return False
 
@@ -401,7 +401,7 @@ End Function
 
 
 ' ------------------------------------------------------------------------------
-' 9. CCC_ACV_BuildEmailAddress  -> firstname.lastname@domain
+' 8. CCC_ACV_BuildEmailAddress  -> firstname.lastname@domain
 '    Independent of the account name and of WHEN it is called: it always builds
 '    the address from the current names. Whether it runs on a name change is
 '    decided only in the Person.DefaultEmailAddress template.
@@ -428,7 +428,7 @@ Public Function CCC_ACV_BuildEmailAddress(ByVal person As IEntity, ByVal domain 
     Dim dom As String = domain.TrimStart("@"c).ToLowerInvariant()
 
     ' Rejoiner: give the archived address back when it is still free
-    ' (it is NOT free as long as the old shared mailbox still holds it, LE-03)   ' KAMIL: K-21
+    ' (it is NOT free as long as the old shared mailbox still holds it, LE-03)
     If personnelNumber <> "" Then
         Dim archivedMail As String = String.Empty
         If Session.Source().TryGetSingleValue(Of String)( _
