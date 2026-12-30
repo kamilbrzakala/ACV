@@ -1,0 +1,60 @@
+1 configuration parameter
+  = DialogConfigParm  FullPath='Custom\IdentityEdit'  changed: 
+  = DialogConfigParm  FullPath='Custom\IdentityEdit\RequireApproval'  changed: 
+2 application roles
+  = AERole  FullPath='Custom\Identity data editors'  changed: 
+  = AERole  FullPath='Custom\Identity data approvers'  changed: 
+  = AERole  FullPath='Custom\Identity data editors\Flexso editors'  changed: 
+  = ExtendedAttributeGroup  Ident_ExtendedAttributeGroup='Identity editor companies'  changed: 
+  = ExtendedAttribute  Ident_ExtendedAttribute='AMAZON' and UID_ExtendedAttributeGroup='f9f6bcee-eb9b-40b8-8874-7fb1b2e3105a'  changed: 
+  = ObjectHasExtendedAttribute  UID_ExtendedAttribute='1d0dfa4f-e812-47a8-b59d-9c18bbb9ffd1' and ObjectKeyOfObject='<Key><T>AERole</T><P>3ad3bbf1-eb04-417c-a88a-6c4745d6422d</P></Key>'  changed: 
+  = ExtendedAttribute  Ident_ExtendedAttribute='GOOGLE' and UID_ExtendedAttributeGroup='f9f6bcee-eb9b-40b8-8874-7fb1b2e3105a'  changed: 
+  = ObjectHasExtendedAttribute  UID_ExtendedAttribute='a0677be3-a233-415b-87d7-1a767f93ad23' and ObjectKeyOfObject='<Key><T>AERole</T><P>3ad3bbf1-eb04-417c-a88a-6c4745d6422d</P></Key>'  changed: 
+3 script
+  = DialogScript  ScriptName='CCC_IdentityEdit_InScope'  changed: 
+4 request form
+  = AccProductParamCategory  Ident_AccProductParamCategory='Change identity data'  changed: 
+  = DialogParameterSet  ObjectKeyUsedBy='<Key><T>AccProductParamCategory</T><P>9a1538e8-1d8c-41b1-8b02-a9073e67a5e0</P></Key>'  changed: 
+  = DialogParameter  UID_DialogParameterSet='1734c7d3-3fc1-43cf-9f17-ed18b8228dd2' and ParameterName='TargetIdentity'  changed: 
+  = DialogParameter  UID_DialogParameterSet='1734c7d3-3fc1-43cf-9f17-ed18b8228dd2' and ParameterName='OldPhone'  changed: 
+  = DialogParameter  UID_DialogParameterSet='1734c7d3-3fc1-43cf-9f17-ed18b8228dd2' and ParameterName='NewPhone'  changed: 
+  = DialogParameter  UID_DialogParameterSet='1734c7d3-3fc1-43cf-9f17-ed18b8228dd2' and ParameterName='OldPhoneMobile'  changed: 
+  = DialogParameter  UID_DialogParameterSet='1734c7d3-3fc1-43cf-9f17-ed18b8228dd2' and ParameterName='NewPhoneMobile'  changed: 
+  = DialogParameter  UID_DialogParameterSet='1734c7d3-3fc1-43cf-9f17-ed18b8228dd2' and ParameterName='OldRoom'  changed: 
+  = DialogParameter  UID_DialogParameterSet='1734c7d3-3fc1-43cf-9f17-ed18b8228dd2' and ParameterName='NewRoom'  changed: 
+5 approval workflow and policy
+  = PWODecisionSubMethod  Ident_PWODecisionSubMethod='Change identity data'  changed: 
+  = PWODecisionStep  UID_PWODecisionSubMethod='CCC-D5F1B5AB62DF2240A2C55934ECEEB738' and Ident_PWODecisionStep='Check editor and company'  changed: 
+  = PWODecisionStep  UID_PWODecisionSubMethod='CCC-D5F1B5AB62DF2240A2C55934ECEEB738' and Ident_PWODecisionStep='Approval not required?'  changed: 
+  = PWODecisionStep  UID_PWODecisionSubMethod='CCC-D5F1B5AB62DF2240A2C55934ECEEB738' and Ident_PWODecisionStep='Identity data approver'  changed: 
+  = PWODecisionStep  UID_PWODecisionSubMethod='CCC-D5F1B5AB62DF2240A2C55934ECEEB738' and Ident_PWODecisionStep='Check editor and company'  changed: 
+  = PWODecisionStep  UID_PWODecisionSubMethod='CCC-D5F1B5AB62DF2240A2C55934ECEEB738' and Ident_PWODecisionStep='Approval not required?'  changed: 
+  = PWODecisionStep  UID_PWODecisionSubMethod='CCC-D5F1B5AB62DF2240A2C55934ECEEB738' and Ident_PWODecisionStep='Identity data approver'  changed: 
+  = PWODecisionMethod  Ident_PWODecisionMethod='Change identity data'  changed: 
+6 product
+  + AccProductGroup  Ident_AccProductGroup='Identity data'
+  = AccProduct  Ident_AccProduct='Change identity data'  changed: UID_AccProductGroup
+  = QERReuse  Ident_QERReuse='Change identity data'  changed: 
+7 shop
+  = ITShopOrg  Ident_Org='Identity maintenance' and ITShopInfo='SH'  changed: 
+  = ITShopOrg  Ident_Org='Identity data' and UID_ParentITShopOrg='215f278a-417f-4624-a13f-3b1d021f23f3'  changed: 
+  = ITShopOrg  Ident_Org='Identity data editors' and UID_ParentITShopOrg='215f278a-417f-4624-a13f-3b1d021f23f3'  changed: 
+  = ITShopOrgHasQERReuse  UID_ITShopOrg='b70aed75-c5e5-4121-be49-29a720549c3a' and UID_QERReuse='010d4254-9bc5-4b63-aa6e-3de67e0d4f71'  changed: 
+  = DynamicGroup  ObjectKeyBaseTree='<Key><T>ITShopOrg</T><P>25df6961-4826-4745-adfe-aa07d223d8bf</P></Key>'  changed: 
+8 process
+  = JobChain  Name='CCC_PersonWantsOrg_ChangeIdentityData'  changed: 
+  = Job  UID_JobChain='CCC-33301303BEE1854A8CAEA490AB581761'  changed: 
+  = JobRunParameter  UID_Job='CCC-D38045F255AB7F41B73B5032EA2CEF8C' and UID_JobParameter='QBM-20F1B6BBC1554264BA3CB283DB863A65'  changed: 
+  = JobRunParameter  UID_Job='CCC-D38045F255AB7F41B73B5032EA2CEF8C' and UID_JobParameter='QBM-554C0E8346814B0694FE18C16FEB3143'  changed: 
+  = JobRunParameter  UID_Job='CCC-D38045F255AB7F41B73B5032EA2CEF8C' and UID_JobParameter='QBM-7BAF40BE628D4C70868802C9D5CCAC58'  changed: 
+  = JobRunParameter  UID_Job='CCC-D38045F255AB7F41B73B5032EA2CEF8C' and UID_JobParameter='QBM-934FB4ED3C074D8AB529C46D703BC90D'  changed: 
+  = JobRunParameter  UID_Job='CCC-D38045F255AB7F41B73B5032EA2CEF8C' and UID_JobParameter='QBM-ADD2F3B7C7534AF08524C11F65253518'  changed: 
+  = JobRunParameter  UID_Job='CCC-D38045F255AB7F41B73B5032EA2CEF8C' and UID_JobParameter='QBM-D9EC83CA88D04A4DBBA403EDB6CF6977'  changed: 
+  = JobRunParameter  UID_Job='CCC-D38045F255AB7F41B73B5032EA2CEF8C' and UID_JobParameter='QBM-8260FBC888674B7A98F78C1E34BF6F3D'  changed: 
+  = JobRunParameter  UID_Job='CCC-D38045F255AB7F41B73B5032EA2CEF8C' and UID_JobParameter='QBM-547121FD9AA94A06939B32BCBEC57052'  changed: 
+  = JobEventGen  UID_JobChain='CCC-33301303BEE1854A8CAEA490AB581761'  changed: 
+9 change logging (normally already on through Common\ProcessState\PropertyLog\AllDefaultPropertiesForModel)
+  Person.Phone log changes: was on
+  Person.PhoneMobile log changes: was on
+  Person.Room log changes: was on
+BUILD DONE

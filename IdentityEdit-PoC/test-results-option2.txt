@@ -1,0 +1,18 @@
+--- portal, http://localhost:8183
+OK      1  editor sees all identities of the assigned companies, no others   3 of 3
+OK      2  person without the role sees none of them   status 200
+OK      3  editor changes Phone of TargetIn   save 200 -> +32 2 555 12 12
+OK      4  editor changes PhoneMobile of TargetIn   save 200 -> +32 470 55 12 12
+OK      5  editor changes Room of TargetIn   save 200 -> B-207
+OK      6  the record shows the editor as the person who changed it   PODIRE
+OK      7  identity of another company refused   open 404 [{"Message":"Not found","Number":0}]
+OK      8  last name (not in the permissions group) refused   save 500 read-only=True [{"Message":"An error occurred while processing your request.","Number":0}]
+OK      9  company refused   save 500 [{"Message":"An error occurred while processing your request.","Number":0}]
+OK     10  create identity refused   500 [{"Message":"You do not have permission to call this method.","Number":57002001}]
+OK     11  person without the role refused   open 404 [{"Message":"Not found","Number":0}]
+--- permissions group alone, without the portal (session of the editor directly on the database)
+OK     12  phone in the assigned company saved   saved
+OK     13  phone in another company refused   Exception calling "GetResult" with "0" argument(s): "Identities: Write permission denied for value "Phone"." Identities: Write permission denied for value "Phone". ---[Sc
+OK     14  last name refused   Exception calling "GetResult" with "0" argument(s): "Identities: Write permission denied for value "Last name"." Identities: Write permission denied for value "Last name"
+14 of 14 checks OK
+

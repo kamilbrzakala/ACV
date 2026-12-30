@@ -1,0 +1,7 @@
+values("pTarget") = QER_Get_ParameterValue_Of_ParameterSet_Of_PWO($XObjectKey$, "TargetIdentity")
+values("pOldPhone") = QER_Get_ParameterValue_Of_ParameterSet_Of_PWO($XObjectKey$, "OldPhone")
+values("pNewPhone") = QER_Get_ParameterValue_Of_ParameterSet_Of_PWO($XObjectKey$, "NewPhone")
+values("pOldPhoneMobile") = QER_Get_ParameterValue_Of_ParameterSet_Of_PWO($XObjectKey$, "OldPhoneMobile")
+values("pNewPhoneMobile") = QER_Get_ParameterValue_Of_ParameterSet_Of_PWO($XObjectKey$, "NewPhoneMobile")
+values("pOldRoom") = QER_Get_ParameterValue_Of_ParameterSet_Of_PWO($XObjectKey$, "OldRoom")
+values("pNewRoom") = QER_Get_ParameterValue_Of_ParameterSet_Of_PWO($XObjectKey$, "NewRoom")
