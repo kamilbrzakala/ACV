@@ -1,0 +1,22 @@
+--- portal, http://localhost:8182
+OK      1  editor sees all identities of the assigned companies, no others   3 of 3
+OK      2  editor has the Data Explorer page and not the manager page   
+OK      3  manager list stays empty for this editor   status 200, 0 identities
+OK      4  person without the role does not have the page   
+INFO       identity of another company opened by its id: status 404, phone visible: False
+OK      5  editor changes Phone of TargetIn   save 200 -> +32 2 555 12 12
+OK      6  editor changes PhoneMobile of TargetIn   save 200 -> +32 470 55 12 12
+OK      7  editor changes Room of TargetIn   save 200 -> B-207
+OK      8  the record shows the editor as the person who changed it   POCOMP
+OK      9  identity of another company refused   open 404 [{"Message":"Not found","Number":0}]
+OK     10  last name (not in the permissions group) refused   save 500 read-only=True [{"Message":"An error occurred while processing your request.","Number":0}]
+OK     11  company refused   save 500 [{"Message":"An error occurred while processing your request.","Number":0}]
+OK     12  create identity refused   500 [{"Message":"You do not have permission to call this method.","Number":57002001}]
+OK     13  delete identity refused   500 [{"Message":"Person: You do not have delete permission for this object (PoC DeleteTest (PODELE)).","Number":810033}]
+OK     14  passcode for another identity refused   500 [{"Message":"You are not allowed to use this method.","Number":2133446}]
+OK     15  person without the role refused   save 500 [{"Message":"An error occurred while processing your request.","Number":0}]
+--- permissions group alone, without the portal (session of the editor directly on the database)
+OK     16  phone in the assigned company saved   saved
+OK     17  phone in another company refused   Exception calling "GetResult" with "0" argument(s): "Identities: Write permission denied for value "Phone"." Identities: Write permission denied for value "Phone". ---[Sc
+OK     18  last name refused   Exception calling "GetResult" with "0" argument(s): "Identities: Write permission denied for value "Last name"." Identities: Write permission denied for value "Last name"
+18 of 18 checks OK

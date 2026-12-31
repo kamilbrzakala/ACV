@@ -62,3 +62,22 @@ The change is made at once, without approval. The change log names the editor.
 
 Remove: set both portal settings back to the original value and apply globally, then delete the roles, the two groups and
 the test identities. Not tested. `portal-config-backup-before-option2.json` is the portal configuration from before.
+
+# Option 3: direct edit, independent of the manager page
+
+Same result as option 2, on another page: Data administration > Data Explorer > Identities. No manager filter is preselected.
+
+1. `Build-Option3.ps1` creates the role `Custom\Identity company editors\Flexso company editors` (companies as extended
+   properties), the permissions group `CCC_IdentityEdit_Company` with the program function `Portal_UI_PersonAdmin`, and the
+   test identity PoC CompanyEditor. No compile is needed.
+2. Administration Portal, Web Portal, Create configuration key, "API method configuration", `admin/person`. Put
+   `Scripts\Option3_PortalFilter.sql` in "Filter condition" and apply globally. The filter only limits members of the roles
+   below `Custom\Identity company editors`; for everybody else nothing changes. Without it the list shows all identities.
+3. Phone and PhoneMobile must be in "Personal properties of identities that can be edited", as for option 2.
+4. Restart the API server. The first start can take a few minutes because it updates its files.
+5. `Test-Option3.ps1` checks the result. Last run: 18 of 18 (`test-results-option3.txt`).
+
+The buttons Create identity and Delete are visible, but the permissions group refuses both.
+
+Remove: delete the configuration key and apply globally, then the roles, the group and the test identity. Not tested.
+`portal-config-backup-before-option3.json` is the portal configuration from before.
